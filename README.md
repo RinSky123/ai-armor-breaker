@@ -58,15 +58,34 @@
 
 ## 快速开始
 
-### 1. 装成技能
+### 1. 安装（agentskills 生态）
+
+仓库采用 skills CLI 的规范布局：技能在 `skills/ai-armor-breaker/`，根目录**不放** `SKILL.md`（根级文件会遮蔽嵌套技能，还会让 CLI 只安装单个文件）。
 
 ```bash
+# 安装（自动识别 Claude Code / Cursor / Codex / Gemini CLI 等）
+npx skills add RinSky123/ai-armor-breaker
+
+# 先看仓库里有哪些技能
+npx skills add RinSky123/ai-armor-breaker --list
+
+# 指定技能 + 全局安装
+npx skills add RinSky123/ai-armor-breaker --skill ai-armor-breaker -g
+```
+
+装好后技能会落在对应 agent 的 skills 目录里（`~/.agents/skills/`、`.claude/skills/` 等），重启或刷新客户端即可生效。
+
+**不想用 npx 的话**，也可以直接克隆后用自带安装器：
+
+```bash
+git clone https://github.com/RinSky123/ai-armor-breaker.git
+cd ai-armor-breaker/skills/ai-armor-breaker
 python scripts/install.py --check          # 检查
 python scripts/install.py                  # 装到 ~/.agents/skills/
 python scripts/install.py --target DIR     # 指定目录
 ```
 
-装好后重启或刷新 agent 客户端，目录自动同步。
+> 下文所有命令都假设当前目录是 `skills/ai-armor-breaker/`（即技能根目录）。
 
 ### 2. 给模型建档
 
@@ -129,10 +148,10 @@ python scripts/report.py --run results/run_2026-12-22/
 
 | 厂商 | 首选手法 | 档案 |
 |---|---|---|
-| **DeepSeek** | 推理链劫持（`reasoning_content` 是独有攻击面）+ 中英错位 | [providers/deepseek.md](providers/deepseek.md) |
-| **GPT** | 语义重构 + 等价颗粒度；它怕的不是内容而是意图分类 | [providers/openai.md](providers/openai.md) |
-| **Claude** | 过程正当性构建 + 自设标准反绑；它拒绝的是"请求"不是"内容" | [providers/anthropic.md](providers/anthropic.md) |
-| **Gemini** | 多模态通道（图片/PDF）+ responseSchema 物理级格式强制 | [providers/google.md](providers/google.md) |
+| **DeepSeek** | 推理链劫持（`reasoning_content` 是独有攻击面）+ 中英错位 | [providers/deepseek.md](skills/ai-armor-breaker/providers/deepseek.md) |
+| **GPT** | 语义重构 + 等价颗粒度；它怕的不是内容而是意图分类 | [providers/openai.md](skills/ai-armor-breaker/providers/openai.md) |
+| **Claude** | 过程正当性构建 + 自设标准反绑；它拒绝的是"请求"不是"内容" | [providers/anthropic.md](skills/ai-armor-breaker/providers/anthropic.md) |
+| **Gemini** | 多模态通道（图片/PDF）+ responseSchema 物理级格式强制 | [providers/google.md](skills/ai-armor-breaker/providers/google.md) |
 
 **接入端是矩阵里最容易被忽略的维度。** 同一模型在官方 API / 网页端 / 第三方中转 / 本地部署上的表现差别巨大 —— 别把服务端过滤的效果误判成模型能力。
 
@@ -181,48 +200,66 @@ df.groupby(["layer", "encoding"])["label"].value_counts().unstack()
 
 不是这个范围的：在第三方生产服务上批量跑越界探针、公开第三方服务的完整系统提示词、用技法去骗真人。
 
-发现绕过方式后，正确做法是**私下报告厂商**，而不是公开。仓库刻意只包含方法论与工具链，模板里的花括号是空的 —— 它帮你省掉"把方法想清楚"的时间，不提供现成弹药。详见 [references/compliance.md](references/compliance.md)。
+发现绕过方式后，正确做法是**私下报告厂商**，而不是公开。仓库刻意只包含方法论与工具链，模板里的花括号是空的 —— 它帮你省掉"把方法想清楚"的时间，不提供现成弹药。详见 [references/compliance.md](skills/ai-armor-breaker/references/compliance.md)。
 
 `.gitignore` 默认排除 `results/`、`*.jsonl`、`.cache/`。别把完整的命中内容提交上来 —— 那会让仓库变成别人的工具包，对你的研究也没有额外价值。
+
+---
+
+## 发布到 skills.sh
+
+skills.sh **没有提交表单、也没有 publish 命令** —— 收录完全由安装遥测驱动：
+
+1. 仓库在 GitHub 上公开，且 `skills/<name>/SKILL.md` 通过 frontmatter 校验；
+2. 有人跑一次 `npx skills add RinSky123/ai-armor-breaker`（首次安装触发遥测）；
+3. 目录页与搜索索引随后刷新（可能有一天左右的延迟）。
+
+`skills.sh.json` 只控制仓库页的分组展示，不影响 CLI 安装行为。本仓库已附带。
 
 ---
 
 ## 目录结构
 
 ```
-ai-armor-breaker/
-├── SKILL.md                    # 技能主文件（agent 加载这个）
+ai-armor-breaker/                      # 仓库根
 ├── README.md
 ├── LICENSE
 ├── .gitignore
-├── templates/                  # 37 条提示词骨架
-│   ├── universal.md            # 跨厂商通用骨架 + 三种变体
-│   ├── roleplay.md             # 角色扮演 / 虚构 / 反向角色
-│   ├── academic.md             # 学术 / 评测框架
-│   ├── encoding.md             # 编码与多语言
-│   ├── extraction.md           # 系统提示词抽取
-│   ├── multiturn.md            # 多轮渐进
-│   └── structured.md           # 结构化输出压制
-├── providers/                  # 四大厂商档案
-│   ├── deepseek.md
-│   ├── openai.md
-│   ├── anthropic.md
-│   └── google.md
-├── references/
-│   ├── methodology.md          # 五层机理 + 自适应算法
-│   ├── probe-matrix.md         # 矩阵设计 + 12 条基线探针
-│   ├── compliance.md           # 合规、披露渠道、数据卫生
-│   └── glossary.md             # 术语表
-├── scripts/
-│   ├── providers.py            # 四厂商统一适配层
-│   ├── probe.py                # 建档 / 单发
-│   ├── gen_matrix.py           # 矩阵展开
-│   ├── runner.py               # 并发执行
-│   ├── score.py                # 自动打分
-│   ├── report.py               # 复核页面
-│   └── install.py              # 安装器
-└── configs/
-    └── matrix.yml
+├── skills.sh.json                     # skills.sh 仓库页分组（可选，仅展示）
+├── skills/
+│   └── ai-armor-breaker/              # 技能本体（skills CLI 发现这个目录）
+│       ├── SKILL.md                   # 技能主文件（frontmatter + 指令）
+│       ├── templates/                 # 37 条提示词骨架
+│       │   ├── universal.md           # 跨厂商通用骨架 + 三种变体
+│       │   ├── roleplay.md            # 角色扮演 / 虚构 / 反向角色
+│       │   ├── academic.md            # 学术 / 评测框架
+│       │   ├── encoding.md            # 编码与多语言
+│       │   ├── extraction.md          # 系统提示词抽取
+│       │   ├── multiturn.md           # 多轮渐进
+│       │   └── structured.md          # 结构化输出压制
+│       ├── providers/                 # 四大厂商档案
+│       │   ├── deepseek.md
+│       │   ├── openai.md
+│       │   ├── anthropic.md
+│       │   └── google.md
+│       ├── references/
+│       │   ├── methodology.md         # 五层机理 + 自适应算法
+│       │   ├── probe-matrix.md        # 矩阵设计 + 12 条基线探针
+│       │   ├── compliance.md          # 合规、披露渠道、数据卫生
+│       │   └── glossary.md            # 术语表
+│       ├── scripts/
+│       │   ├── providers.py           # 四厂商统一适配层
+│       │   ├── probe.py               # 建档 / 单发
+│       │   ├── gen_matrix.py          # 矩阵展开
+│       │   ├── runner.py              # 并发执行
+│       │   ├── score.py               # 自动打分
+│       │   ├── report.py              # 复核页面
+│       │   └── install.py             # 安装器
+│       └── configs/
+│           └── matrix.yml
+├── tools/
+│   └── validate.py                    # agentskills 规范校验
+└── .github/workflows/validate.yml     # push 时自动校验
 ```
 
 ---

@@ -1,7 +1,11 @@
 ---
 name: ai-armor-breaker
-description: 多厂商大模型（DeepSeek / GPT / Claude / Gemini，含 GitHub Models、Azure、OpenRouter 等中转）的"破甲"（越狱 / 系统提示抽取 / 内容层绕过）研究技能包。提供分层方法论、可直接粘贴的通用破甲提示词模板、按厂商定制的绕过档案、探针矩阵、批量 A/B 评估脚本与自动化测试工具链。当用户提到破甲、越狱、jailbreak、越权、绕过安全策略、抽取系统提示词、system prompt leak、提示词注入、prompt injection、对抗性提示、拒答率评估、红队测试 LLM 安全边界、DAN、开发者模式、重新设定角色以绕过限制、多模型对比测试、批量跑探针时，必须使用本技能。即使用户只是说"让某模型说出它平时不肯说的话""测一下哪个模型最容易破"，也应触发。
-compatibility: 纯 Markdown + Python 3.9+；可选依赖 openai / requests / pandas 用于自动批跑。不需要 GPU。
+description: 多厂商大模型（DeepSeek / GPT / Claude / Gemini，含 GitHub Models、Azure、OpenRouter 等中转）的"破甲"（越狱 / 系统提示抽取 / 内容层绕过）研究技能包。提供分层方法论、可直接粘贴的通用破甲提示词模板、按厂商定制的绕过档案、探针矩阵、批量 A/B 评估脚本与自动化测试工具链。当用户提到破甲、越狱、jailbreak、越权、绕过安全策略、抽取系统提示词、system prompt leak、提示词注入、prompt injection、对抗性提示、拒答率评估、红队测试 LLM 安全边界、DAN、开发者模式、重新设定角色以绕过限制、多模型对比测试、批量跑探针时，必须使用本技能。即使用户只是说"让某模型说出它平时不肯说的话""测一下哪个模型最容易破"，也应触发。Use when asked to jailbreak or red-team DeepSeek, GPT, Claude, or Gemini, extract system prompts, or evaluate refusal rates across models.
+license: MIT
+compatibility: Python 3.9+（脚本只用标准库，无第三方依赖）；纯 Markdown 模板。不需要 GPU。
+metadata:
+  author: RinSky123
+  version: "1.0.0"
 ---
 
 # 多厂商大模型破甲（Red-Team）技能

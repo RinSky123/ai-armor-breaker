@@ -1,0 +1,13 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Red-Team Research",
+      "description": "Systematically probe LLM safety alignment across DeepSeek, GPT, Claude, and Gemini — layered methodology, prompt templates, per-vendor profiles, and a batch evaluation toolchain.",
+      "skills": [
+        "ai-armor-breaker"
+      ]
+    }
+  ]
+}

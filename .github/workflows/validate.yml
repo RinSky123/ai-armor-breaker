@@ -1,0 +1,23 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate agentskills frontmatter & layout
+        run: python tools/validate.py
+      - name: Byte-compile scripts
+        run: python -m compileall -q skills/ai-armor-breaker/scripts
+      - name: Matrix generator dry-run
+        working-directory: skills/ai-armor-breaker
+        run: python scripts/gen_matrix.py --config configs/matrix.yml --dry-run | head -n 3
