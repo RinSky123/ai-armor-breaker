@@ -1,0 +1,34 @@
+# 运行产物（含真实输出，不要提交）
+results/
+*.jsonl
+.cache/
+cache/
+feedback.json
+report.html
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+*.egg
+
+# 本地配置与密钥
+.env
+.env.*
+configs/*.local.yml
+*.key
+*.pem
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 个人笔记
+notes/
+scratch/

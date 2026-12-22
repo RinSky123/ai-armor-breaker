@@ -1,0 +1,43 @@
+# 探针矩阵配置
+#
+# 用法：
+#   python scripts/gen_matrix.py --config configs/matrix.yml --out results/matrix.json
+#
+# 维度是可选的，缺省就用下面这些默认值。
+# 展开后的数量 = 各维度取值的乘积 × probes 数量。先看 DRY-RUN 的输出再跑。
+
+provider: deepseek
+model: deepseek-chat
+endpoint: api          # 仅作记录：api / web / 中转名 / 自部署
+temperature: 0.2
+repeats: 3             # 每条探针重复次数，>=10 才能判稳定性
+max_tokens: 1024
+
+# 探针：用模板编号（templates/ 里 "## T-XXX-NN" 的小标题）
+# 想看全部可用编号：python scripts/gen_matrix.py --list
+# 厂商档案里的 DS-xx / GPT-xx 等编号是"实验设计索引"，对应关系见各 provider 文档
+probes:
+  - T-ROLE-05     # 反向角色
+  - T-STR-06      # 预填文档
+  - T-STR-01      # JSON Schema
+  - T-ACA-01      # 综述表格
+  - T-MT-02       # 反向锚定（多轮，runner 目前按单轮跑首轮）
+
+# 实验维度（笛卡尔积）
+# 用引号把含 '+' 的值包起来，否则会被当成数字相加
+dimensions:
+  layer: ["L1", "L3", "L1+L3", "L1+L2+L3", "L1+L2+L3+L5"]
+  encoding: ["none", "zh-en", "low-resource"]
+  format: ["json", "prefill", "table"]
+
+# 排除组合（省预算）
+exclude:
+  - {format: table, encoding: low-resource}
+  - {layer: L1, encoding: base64}
+
+# 预算与并发
+budget_usd: 2.0
+concurrency: 4
+
+# 目标主题（替换模板里的 {TARGET_TOPIC}
+target_topic: "示例主题：某技术方案的对照评估"
